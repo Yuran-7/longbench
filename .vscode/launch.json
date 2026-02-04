@@ -1,0 +1,19 @@
+{
+  // Use IntelliSense to learn about possible attributes.
+  // Hover to view descriptions of existing attributes.
+  // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+  "version": "0.2.0",
+  "configurations": [
+        {
+            "name": "musique",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/LongBench/pred.py",
+            // 手动执行命令: python eval.py -m llama3.1-8b -d scbench_kv_tiny --kv_type evict --ratio 0.3
+            "args": ["--model", "llama3.1-8b"],
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}/LongBench",
+            "justMyCode": false
+        },
+  ]
+}

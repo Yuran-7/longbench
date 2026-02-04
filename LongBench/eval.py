@@ -61,6 +61,9 @@ def scorer_e(dataset, predictions, answers, lengths, all_classes):
             scores["8k+"].append(score)
     for key in scores.keys():
         scores[key] = round(100 * np.mean(scores[key]), 2)
+    # 计算平均值
+    avg_score = round(np.mean([scores["0-4k"], scores["4-8k"], scores["8k+"]]), 2)
+    scores["average"] = avg_score
     return scores
 
 def scorer(dataset, predictions, answers, all_classes):
