@@ -15,7 +15,7 @@ def parse_args(args=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--model', type=str, default=None, choices=["llama3.1-8b", "llama3-8b"], help="Model name for evaluation")
     parser.add_argument('--e', action='store_true', help="Evaluate on LongBench-E")
-    parser.add_argument('--world_size', type=int, default=1, help="world size")
+    parser.add_argument('--gpus', type=str, default="0", help="gpu ids, split by comma")
     return parser.parse_args(args)
 
 # This is the customized building prompt for chat models
@@ -139,7 +139,8 @@ def load_model_and_tokenizer(path, model_name, device):
 if __name__ == '__main__':
     seed_everything(42)
     args = parse_args()
-    world_size = args.world_size
+    gpus = [int(x) for x in args.gpus.split(',')]
+    world_size = len(gpus)
     mp.set_start_method('spawn', force=True)
 
     model2path = json.load(open("config/model2path.json", "r"))
@@ -182,9 +183,10 @@ if __name__ == '__main__':
         data_subsets = [data_all[i::world_size] for i in range(world_size)]
         processes = []
         for rank in range(world_size):
-            p = mp.Process(target=get_pred, args=(rank, world_size, data_subsets[rank], max_length, \
+            p = mp.Process(target=get_pred, args=(gpus[rank], world_size, data_subsets[rank], max_length, \
                         max_gen, prompt_format, dataset, device, model_name, model2path, out_path))
             p.start()
             processes.append(p)
         for p in processes:
             p.join()
+# python pred.py --model llama3-8b --gpus 1 --e
